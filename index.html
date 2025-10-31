@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoKite Catcher - @GoKiteAI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .game-container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #FFD700;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            color: #ffffff;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .score-board {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-item {
+            color: #ffffff;
+            font-size: 1.3em;
+        }
+
+        .score-value {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        #gameCanvas {
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            border: 4px solid #FFD700;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+            display: block;
+        }
+
+        .controls {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding: 20px;
+            color: #ffffff;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #FFD700;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #FFA500;
+        }
+
+        .game-over-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 4px solid #FFD700;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .game-over-content h2 {
+            color: #FFD700;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .game-over-content p {
+            color: #ffffff;
+            font-size: 1.5em;
+            margin-bottom: 30px;
+        }
+
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .start-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 4px solid #FFD700;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .start-content h2 {
+            color: #FFD700;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .start-content p {
+            color: #ffffff;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 650px) {
+            h1 {
+                font-size: 2em;
+            }
+            #gameCanvas {
+                width: 100%;
+                height: auto;
+            }
+            .score-item {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen" id="startScreen">
+        <div class="start-content">
+            <h2>🪁 GoKite Catcher</h2>
+            <p>Welcome to @GoKiteAI Mini Game!</p>
+            <p style="font-size: 1em;">
+                🎮 Move Left/Right to catch items<br>
+                💰 Collect coins & stars for points<br>
+                💣 Avoid bombs or lose lives!<br><br>
+                <strong>Controls:</strong> Arrow Keys or W/A/S/D
+            </p>
+            <button class="btn" id="startGameBtn">START GAME</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <h1>🪁 GoKite Catcher</h1>
+        <p class="subtitle">@GoKiteAI Mini Game</p>
+        
+        <div class="score-board">
+            <div class="score-item">Score: <span class="score-value" id="score">0</span></div>
+            <div class="score-item">High Score: <span class="score-value" id="highScore">0</span></div>
+            <div class="score-item">Lives: <span class="score-value" id="lives">3</span></div>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="600" height="400"></canvas>
+        </div>
+
+        <div class="controls">
+            <strong>Controls:</strong> Use Arrow Keys or W/A/S/D to Move
+        </div>
+
+        <button class="btn" id="pauseBtn" style="display: none;">PAUSE</button>
+        <button class="btn" id="resumeBtn" style="display: none;">RESUME</button>
+    </div>
+
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-content">
+            <h2>Game Over!</h2>
+            <p>Final Score: <span class="score-value" id="finalScore">0</span></p>
+            <button class="btn" id="restartBtn">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Made with ❤ by <a href="https://twitter.com/0x_EtherSoul" target="_blank">@0x_EtherSoul</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('gokiteHighScore')) || 0;
+        let lives = 3;
+        let gameRunning = false;
+        let gamePaused = false;
+        let animationId;
+
+        const player = {
+            x: canvas.width / 2 - 30,
+            y: canvas.height - 60,
+            width: 60,
+            height: 50,
+            speed: 7,
+            dx: 0
+        };
+
+        const keys = {};
+        const items = [];
+        const itemTypes = [
+            { type: 'coin', color: '#FFD700', points: 10, size: 20 },
+            { type: 'star', color: '#FFA500', points: 25, size: 25 },
+            { type: 'bomb', color: '#FF4500', points: -20, size: 22 }
+        ];
+
+        document.getElementById('highScore').textContent = highScore;
+
+        function drawKite(x, y, width, height) {
+            ctx.save();
+            ctx.translate(x + width / 2, y + height / 2);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, -height / 2);
+            ctx.lineTo(width / 2, 0);
+            ctx.lineTo(0, height / 2);
+            ctx.lineTo(-width / 2, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#FFD700';
+            ctx.fill();
+            ctx.strokeStyle = '#FFA500';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, -height / 2);
+            ctx.lineTo(0, height / 2);
+            ctx.moveTo(-width / 2, 0);
+            ctx.lineTo(width / 2, 0);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(-5, height / 2 + 10);
+            ctx.lineTo(5, height / 2 + 15);
+            ctx.lineTo(-5, height / 2 + 20);
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawItem(item) {
+            if (item.type === 'coin') {
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.size / 2, 0, Math.PI * 2);
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.strokeStyle = '#FFA500';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#1a1a2e';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('$', item.x, item.y + 4);
+            } else if (item.type === 'star') {
+                ctx.save();
+                ctx.translate(item.x, item.y);
+                ctx.rotate(item.rotation || 0);
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    ctx.lineTo(Math.cos((i * 4 * Math.PI) / 5) * item.size / 2, 
+                              Math.sin((i * 4 * Math.PI) / 5) * item.size / 2);
+                }
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            } else if (item.type === 'bomb') {
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.size / 2, 0, Math.PI * 2);
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.strokeStyle = '#8B0000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('✖', item.x, item.y + 5);
+            }
+        }
+
+        function spawnItem() {
+            const rand = Math.random();
+            let itemType;
+            if (rand < 0.5) {
+                itemType = itemTypes[0]; // coin
+            } else if (rand < 0.75) {
+                itemType = itemTypes[1]; // star
+            } else {
+                itemType = itemTypes[2]; // bomb
+            }
+            
+            items.push({
+                ...itemType,
+                x: Math.random() * (canvas.width - 40) + 20,
+                y: -30,
+                speed: 2 + Math.random() * 2,
+                rotation: 0
+            });
+        }
+
+        function updateItems() {
+            for (let i = items.length - 1; i >= 0; i--) {
+                items[i].y += items[i].speed;
+                if (items[i].type === 'star') {
+                    items[i].rotation += 0.1;
+                }
+
+                if (items[i].y > canvas.height) {
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                if (checkCollision(player, items[i])) {
+                    if (items[i].type === 'bomb') {
+                        lives--;
+                        document.getElementById('lives').textContent = lives;
+                        if (lives <= 0) {
+                            endGame();
+                        }
+                    } else {
+                        score += items[i].points;
+                        document.getElementById('score').textContent = score;
+                    }
+                    items.splice(i, 1);
+                }
+            }
+        }
+
+        function checkCollision(rect, item) {
+            return rect.x < item.x + item.size / 2 &&
+                   rect.x + rect.width > item.x - item.size / 2 &&
+                   rect.y < item.y + item.size / 2 &&
+                   rect.y + rect.height > item.y - item.size / 2;
+        }
+
+        function updatePlayer() {
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                player.dx = -player.speed;
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                player.dx = player.speed;
+            } else {
+                player.dx = 0;
+            }
+
+            player.x += player.dx;
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+        }
+
+        function clear() {
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.arc(100, 50, 30, 0, Math.PI * 2);
+            ctx.arc(130, 50, 35, 0, Math.PI * 2);
+            ctx.arc(160, 50, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(400, 80, 25, 0, Math.PI * 2);
+            ctx.arc(425, 80, 30, 0, Math.PI * 2);
+            ctx.arc(450, 80, 25, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function draw() {
+            clear();
+            drawKite(player.x, player.y, player.width, player.height);
+            items.forEach(drawItem);
+        }
+
+        let itemSpawnCounter = 0;
+        function gameLoop() {
+            if (!gameRunning || gamePaused) return;
+
+            updatePlayer();
+            updateItems();
+
+            itemSpawnCounter++;
+            if (itemSpawnCounter > 60) {
+                spawnItem();
+                itemSpawnCounter = 0;
+            }
+
+            draw();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            gameRunning = true;
+            gamePaused = false;
+            score = 0;
+            lives = 3;
+            items.length = 0;
+            itemSpawnCounter = 0;
+            player.x = canvas.width / 2 - 30;
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            pauseBtn.style.display = 'inline-block';
+            resumeBtn.style.display = 'none';
+            gameLoop();
+        }
+
+        function endGame() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('gokiteHighScore', highScore);
+                document.getElementById('highScore').textContent = highScore;
+            }
+            document.getElementById('finalScore').textContent = score;
+            gameOverScreen.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+        }
+
+        function pauseGame() {
+            gamePaused = true;
+            pauseBtn.style.display = 'none';
+            resumeBtn.style.display = 'inline-block';
+        }
+
+        function resumeGame() {
+            gamePaused = false;
+            pauseBtn.style.display = 'inline-block';
+            resumeBtn.style.display = 'none';
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ' && !gameRunning) {
+                e.preventDefault();
+                startGame();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        startGameBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', pauseGame);
+        resumeBtn.addEventListener('click', resumeGame);
+
+        draw();
+    </script>
+</body>
+</html>
